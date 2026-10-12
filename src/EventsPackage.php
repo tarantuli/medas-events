@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Medas\Events;
 
-use Medas\Core\{AsSingleton, BasePackage};
+use Medas\Core\{AsSingleton, BasePackage, Interfaces\ServiceConfigBuilder};
 
 class EventsPackage extends BasePackage
 {
@@ -18,5 +18,10 @@ class EventsPackage extends BasePackage
     public function sourceDirectory(): string
     {
         return __DIR__;
+    }
+
+    public function initialize(ServiceConfigBuilder $config): void
+    {
+        $config->addManualBinding(EventDispatcher::class, 'isDev', $config->isDev);
     }
 }

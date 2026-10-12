@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Medas\Events;
 
-use Medas\Core\{Attributes\Service, Interfaces\EventDispatcher as EventDispatcherInterface};
+use Medas\Core\{
+    Attributes\Service,
+    Events\DebugInformation,
+    Interfaces\EventDispatcher as EventDispatcherInterface
+};
 use Psr\EventDispatcher\StoppableEventInterface;
 
 #[Service]
@@ -12,12 +16,20 @@ readonly class EventDispatcher implements EventDispatcherInterface
 {
     public function __construct(
         private Listeners\ListenerManager $listenerManager,
+
+        // Debug information is only ever read in development. Elsewhere, it is dropped
+        // here, so its listener (and the gatherer behind it) is never created.
+        private bool                      $isDev = false,
     )
     {
     }
 
     public function dispatch(object $event): object
     {
+        if (!$this->isDev && $event instanceof DebugInformation) {
+            return $event;
+        }
+
         foreach ($this->listenerManager->getListenersForEvent($event) as $listener) {
             $listener($event);
 
@@ -31,6 +43,10 @@ readonly class EventDispatcher implements EventDispatcherInterface
 
     public function lazyDispatch(string $eventType, callable $callable): object|null
     {
+        if (!$this->isDev && is_a($eventType, DebugInformation::class, true)) {
+            return null;
+        }
+
         $event = null;
 
         foreach ($this->listenerManager->getListenersForEventType($eventType) as $listener) {
