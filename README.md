@@ -10,6 +10,7 @@ Key features:
 
 - **Zero-configuration listener registration** — add `#[EventListener]` to a method, and it is found automatically; no manual wiring
 - **Union type support** — a listener method typed `EventA|EventB $event` is registered for both event types
+- **Parent classes and interfaces** — a listener typed with a parent class or an interface also receives the events of subclasses and implementing classes, as PSR-14 requires
 - **Lazy dispatch** — `lazyDispatch()` accepts the event class name and a factory callable; the factory is only invoked if at least one listener is registered, avoiding construction cost for unlistened events
 - **Propagation stopping** — implement `Psr\EventDispatcher\StoppableEventInterface` and return `true` from `isPropagationStopped()` inside a listener to halt the chain
 - **Result caching** — listener discovery runs once per request/process via the framework `cache()` helper
@@ -104,6 +105,21 @@ public function onCreatedOrUpdated(InvoiceCreated|InvoiceUpdated $event): void
 ```
 
 Intersection types (`TypeA&TypeB`) are not supported — `FirstParameterOfEventListenerIsNotAClass` is thrown at startup if one is encountered.
+
+**Listening to a parent class or an interface — handling a whole family of events:**
+
+```php
+#[EventListener]
+public function onAnyAuditableEvent(AuditableEvent $event): void
+{
+    // called for every event that implements AuditableEvent, or extends a class that does
+    $this->auditLog->record($event);
+}
+```
+
+Listeners run in order of priority, highest first. Among listeners with equal priority, those for the event's own class run first, then those for its parent classes (nearest first), then those for its interfaces. A listener that matches through more than one type — like `BaseEvent|ChildEvent $event` for a `ChildEvent` — runs once.
+
+`events:list-listeners` shows each listener under the type it declares, so a listener for a parent class is listed there, not under every subclass.
 
 **Lazy dispatch — skip construction when no listeners are registered:**
 

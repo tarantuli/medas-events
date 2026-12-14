@@ -64,7 +64,7 @@ readonly class ListListeners extends BaseConsoleCommand
                     ? $listener->classAndMethod()
                     : $this->callableDescriber->describe($listener);
 
-                $priorities[] = $listener instanceof EventListener ? $listener->priority() : 0;
+                $priorities[] = $listener->priority();
             }
 
             foreach ($descriptions as $index => $description) {
