@@ -104,7 +104,7 @@ public function onCreatedOrUpdated(InvoiceCreated|InvoiceUpdated $event): void
 }
 ```
 
-Intersection types (`TypeA&TypeB`) are not supported — `FirstParameterOfEventListenerIsNotAClass` is thrown at startup if one is encountered.
+Intersection types (`TypeA&TypeB`) are not supported — a `LogicException` is thrown when the listeners are first collected.
 
 **Listening to a parent class or an interface — handling a whole family of events:**
 
