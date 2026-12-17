@@ -38,12 +38,17 @@ class ListenerManager implements ListenerProviderInterface
     private array $listenersByEventClass = [];
 
     public function __construct(
+        /** Finds the listeners when they aren't cached. */
         private readonly ListenerFinder $listenerFinder,
     )
     {
     }
 
-    /** @return callable[] */
+    /**
+     * Returns what to call for an event, in order. Each service is only created once its turn comes.
+     *
+     * @return callable[]
+     */
     public function getListenersForEvent(object $event): iterable
     {
         foreach ($this->listenersFor($event::class, $event) as $listener) {
@@ -51,7 +56,11 @@ class ListenerManager implements ListenerProviderInterface
         }
     }
 
-    /** @return callable[] */
+    /**
+     * Does the same for the name of an event class, so there doesn't have to be an event yet.
+     *
+     * @return callable[]
+     */
     public function getListenersForEventType(string $eventType): iterable
     {
         foreach ($this->listenersFor($eventType, $eventType) as $listener) {

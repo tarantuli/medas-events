@@ -18,14 +18,26 @@ use Medas\Core\{
 };
 use Psr\EventDispatcher\StoppableEventInterface;
 
+/**
+ * The default `EventDispatcher`. Listeners run immediately, one after another, and an exception in one of them stops
+ * the rest and reaches the code that dispatched the event.
+ *
+ * Outside development mode, `DebugInformation` events are dropped, since nobody reads those.
+ *
+ * @notFor Work that can wait or may be retried. Put that in a task queue.
+ * @see Listeners\ListenerManager For which listeners an event reaches, and in what order.
+ */
 #[Service]
 readonly class EventDispatcher implements EventDispatcherInterface
 {
     public function __construct(
+        /** Finds the listeners for an event. */
         private Listeners\ListenerManager $listenerManager,
 
-        // Debug information is only ever read in development. Elsewhere, it is dropped
-        // here, so its listener (and the gatherer behind it) is never created.
+        /**
+         * Whether `DebugInformation` events are passed on. Dropping them here means that their listener, and what it
+         * needs, is never created. `EventsPackage` sets this.
+         */
         private bool                      $isDev = false,
     )
     {

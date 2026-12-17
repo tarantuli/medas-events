@@ -14,16 +14,29 @@ namespace Medas\Events\Listeners;
 use Medas\Core\Attributes\{EventListener as EventListenerAttribute, Service};
 use Medas\Events\{EventListener, Exceptions\FirstParameterOfEventListenerIsNotAClass};
 
+/**
+ * Finds every method with the `EventListener` attribute, in all services of the application.
+ *
+ * @performance Looks at every method of every service, so `ListenerManager` caches the result.
+ * @see ListenerManager
+ */
 #[Service]
 readonly class ListenerFinder
 {
     public function __construct(
+        /** Finds out which events a method is for. */
         private FirstParameterTypesFinder $firstParameterTypesFinder,
     )
     {
     }
 
-    /** @return array<string, EventListener[]> */
+    /**
+     * Returns the listeners by the type they ask for, highest priority first.
+     *
+     * @return array<string, EventListener[]>
+     * @throws \LogicException When the first parameter of a method with the attribute isn't typed as a class or
+     *         interface.
+     */
     public function findAll(): array
     {
         $listeners = [];

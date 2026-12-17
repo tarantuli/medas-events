@@ -13,6 +13,13 @@ namespace Medas\Events;
 
 use Medas\Core\Interfaces\EventListener as EventListenerInterface;
 
+/**
+ * A method with the `EventListener` attribute, as an entry in the list of listeners. The service it's on is only
+ * created when the listener is called for the first time.
+ *
+ * @notFor Marking a method as a listener; the attribute of the same name in `medas-core` does that.
+ * @see \Medas\Core\Attributes\EventListener
+ */
 class EventListener implements EventListenerInterface
 {
     private \Closure $callable;
@@ -48,6 +55,7 @@ class EventListener implements EventListenerInterface
         return $this->callable;
     }
 
+    /** Returns the method in a readable form, such as `App\Mailer::onSignUp()`. It's also used to recognise a listener. */
     public function classAndMethod(): string
     {
         return $this->className . '::' . $this->methodName . '()';

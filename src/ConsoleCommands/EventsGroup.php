@@ -14,6 +14,9 @@ namespace Medas\Events\ConsoleCommands;
 use Medas\Console\Commands\{BaseConsoleCommandGroup, ConsoleCommandGroup};
 use Medas\Core\Attributes\Service;
 
+/**
+ * The `events` group of console commands.
+ */
 #[Service]
 readonly class EventsGroup extends BaseConsoleCommandGroup
 {

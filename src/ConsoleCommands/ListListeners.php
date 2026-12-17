@@ -22,13 +22,27 @@ use Medas\Console\{
 use Medas\Core\{Attributes\Service, CallableDescriber};
 use Medas\Events\{EventListener, Listeners\ListenerManager};
 
+/**
+ * Console command `events:list-listeners` (aliases `event-listeners` and `listeners`): prints every event type with its
+ * listeners, in the order in which they run. A priority is only printed when it isn't zero.
+ *
+ * A listener is listed under the type it asks for. So one for a parent class or an interface isn't repeated under every
+ * event it also gets.
+ */
 #[Service]
 readonly class ListListeners extends BaseConsoleCommand
 {
     public function __construct(
+        /** Describes listeners that aren't a method with the attribute. */
         private CallableDescriber $callableDescriber,
+
+        /** The `events` group this command is listed under. */
         private EventsGroup       $group,
+
+        /** Has the listeners. */
         private ListenerManager   $listenerManager,
+
+        /** Prints the list. */
         private Printer           $printer,
     )
     {

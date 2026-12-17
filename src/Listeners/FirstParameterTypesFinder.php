@@ -14,20 +14,20 @@ namespace Medas\Events\Listeners;
 use Medas\Core\Attributes\Service;
 use Medas\Events\Exceptions\FirstParameterOfEventListenerIsNotAClass;
 
+/**
+ * Finds out which events a listener method is for, from the type of its first parameter.
+ */
 #[Service]
 class FirstParameterTypesFinder
 {
     /**
-     * Returns the list of event class names that the given listener method handles.
-     *
-     * For a named type hint (`SomeEvent $event`) returns a single-element array.
-     * For a union type hint (`EventA|EventB $event`) returns one entry per constituent
-     * class type, allowing the listener to handle any of those event types.
-     * Intersection types (`EventA&EventB`) are not supported because the dispatch key
-     * cannot be unambiguously resolved to a single event class.
+     * Returns the class or interface the method asks for, or each of them for a union type. Other types in a union,
+     * like `null`, are ignored.
      *
      * @return string[]
-     * @throws FirstParameterOfEventListenerIsNotAClass
+     * @throws FirstParameterOfEventListenerIsNotAClass When there's no parameter, or its type isn't a class or
+     *                                                  interface. An intersection type like `EventA&EventB` isn't
+     *                                                  supported either.
      */
     public function find(\ReflectionMethod $method): array
     {
