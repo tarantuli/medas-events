@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Medas\EventsTest\MockUps;
 
-use Medas\Core\AsSingleton;
-use Medas\ServiceManager\BasePackage;
+use Medas\Core\{AsSingleton, BasePackage};
 
 class EventsTestPackage extends BasePackage
 {
@@ -19,5 +18,10 @@ class EventsTestPackage extends BasePackage
     public function sourceDirectory(): string
     {
         return __DIR__;
+    }
+
+    public function isTestPackage(): bool
+    {
+        return true;
     }
 }
